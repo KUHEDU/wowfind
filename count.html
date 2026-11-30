@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WOW 팝업 참여 인원</title>
+<!-- 팝업 코너 참여 인원 현황(11-30): WOW 찾기(패드 4대)·키캡 룰렛(2대) 합산. 30초마다 새로 고침. ?test=1 = 시험 기록 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#10262e;--mute:#6b7785;--line:#e3e7ec;--bg:#f4f6f8;--find:#F36A23;--roul:#4E6BFF}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;padding:24px 16px 40px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin-top:6px;font-size:15px}
+.sub i{font-style:normal;background:#ffe08a;color:#3a2a00;padding:1px 8px;border-radius:6px;font-weight:700}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{background:#fff;border-radius:18px;padding:22px 22px 18px;border-top:6px solid var(--c)}
+.card h2{font-size:19px;font-weight:800}
+.card .n{display:flex;gap:18px;margin-top:10px;align-items:flex-end}
+.card .n div b{display:block;font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--c)}
+.card .n div.s b{font-size:34px;color:var(--ink)}
+.card .n small{color:var(--mute);font-size:14px;font-weight:600}
+.dev{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dev span{background:var(--bg);border-radius:10px;padding:5px 10px;font-size:14px}
+.dev b{font-weight:800}
+h3{margin:28px 0 10px;font-size:18px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--line);font-size:15px}
+th{background:#eef1f4;font-weight:700}
+td:first-child,th:first-child{text-align:left}
+.foot{color:var(--mute);font-size:13px;margin-top:14px;line-height:1.6}
+.err{color:#c62828;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>WOW 팝업 참여 인원</h1>
+  <p class="sub" id="sub">불러오는 중…</p>
+  <div class="big" id="big"></div>
+  <h3>날짜별</h3>
+  <table id="days"></table>
+  <p class="foot">WOW 찾기 = 3문제를 다 맞혀 키링 본체를 받은 분 수 · 키캡 룰렛 = 돌려서 결과가 나온 횟수(한 분당 1번).<br>
+  기기마다 기록을 먼저 저장해 두고 인터넷이 될 때 보내므로, 와이파이가 잠깐 끊겼던 기기 몫은 다시 연결되면 더해져요. 30초마다 새로 고침.</p>
+</div>
+<script>
+const URL = 'https://script.google.com/macros/s/AKfycbw8VivMnIL7QYjMx4zKhExgkzmqMUXcWLetJKThIn4HbocGlEZBiEHMTPC2k4SkQ8NE/exec';
+const T = new URLSearchParams(location.search).get('test') === '1';
+const APPS = [['find', 'WOW 찾기 (O/X)', 'var(--find)'], ['roulette', 'WOW 키캡 룰렛', 'var(--roul)']];
+const today = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function draw(o) {
+  const d = today();
+  document.getElementById('big').innerHTML = APPS.map(([k, name, c]) => {
+    const td = (o.days[d] || {})[k] || 0, devs = Object.entries(o.devs[k] || {}).sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true }));
+    return `<div class="card" style="--c:${c}"><h2>${name}</h2><div class="n"><div><b>${td}</b><small>오늘</small></div><div class="s"><b>${o.total[k] || 0}</b><small>누적</small></div></div>
+      <div class="dev">${devs.map(([n, v]) => `<span>${esc(n)} <b>${v.days[d] || 0}</b> / ${v.all}</span>`).join('') || '<span>아직 기록 없음</span>'}</div></div>`;
+  }).join('');
+  const ks = Object.keys(o.days).sort();
+  document.getElementById('days').innerHTML = '<tr><th>날짜</th>' + APPS.map(a => `<th>${a[1]}</th>`).join('') + '<th>합계</th></tr>' +
+    (ks.length ? ks.map(k => { const r = o.days[k], v = APPS.map(a => r[a[0]] || 0); return `<tr><td>${k}</td>${v.map(x => `<td>${x}</td>`).join('')}<td><b>${v[0] + v[1]}</b></td></tr>`; }).join('') : '<tr><td colspan="4">아직 기록 없음</td></tr>');
+  const at = new Date(o.at);
+  document.getElementById('sub').innerHTML = (T ? '<i>시험 기록</i> · ' : '') + `기기별 숫자 = 오늘 / 누적 · 마지막 갱신 ${at.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+}
+function load() {
+  fetch(URL + '?pop' + (T ? '&t=1' : '') + '&_=' + Date.now()).then(r => r.json()).then(o => { if (o.ok) draw(o); else throw 0; })
+    .catch(() => { document.getElementById('sub').innerHTML = '<span class="err">불러오지 못했어요 — 30초 뒤 다시 시도</span>'; });
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

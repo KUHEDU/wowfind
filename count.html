@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>WOW 팝업 참여 인원</title>
+<title>WOW 찾기·룰렛 참여 인원</title>
 <!-- 팝업 코너 참여 인원 현황(11-30): WOW 찾기(패드 4대)·키캡 룰렛(2대) 합산. 30초마다 새로 고침. ?test=1 = 시험 기록 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -36,18 +36,18 @@ td:first-child,th:first-child{text-align:left}
 </head>
 <body>
 <div class="wrap">
-  <h1>WOW 팝업 참여 인원</h1>
+  <h1>WOW 찾기·룰렛 참여 인원</h1>
   <p class="sub" id="sub">불러오는 중…</p>
   <div class="big" id="big"></div>
   <h3>날짜별</h3>
   <table id="days"></table>
-  <p class="foot">WOW 찾기 = 3문제를 다 맞혀 키링 본체를 받은 분 수 · 키캡 룰렛 = 돌려서 결과가 나온 횟수(한 분당 1번).<br>
+  <p class="foot">WOW 찾기 = 3문제를 다 맞힌 분 수 · WOW 룰렛 = 돌려서 결과가 나온 횟수(한 분당 1번).<br>
   기기마다 기록을 먼저 저장해 두고 인터넷이 될 때 보내므로, 와이파이가 잠깐 끊겼던 기기 몫은 다시 연결되면 더해져요. 30초마다 새로 고침.</p>
 </div>
 <script>
 const URL = 'https://script.google.com/macros/s/AKfycbw8VivMnIL7QYjMx4zKhExgkzmqMUXcWLetJKThIn4HbocGlEZBiEHMTPC2k4SkQ8NE/exec';
 const T = new URLSearchParams(location.search).get('test') === '1';
-const APPS = [['find', 'WOW 찾기 (O/X)', 'var(--find)'], ['roulette', 'WOW 키캡 룰렛', 'var(--roul)']];
+const APPS = [['find', 'WOW 찾기 (O/X)', 'var(--find)'], ['roulette', 'WOW 룰렛', 'var(--roul)']];
 const today = () => new Date(Date.now() + 324e5).toISOString().slice(0, 10);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function draw(o) {
